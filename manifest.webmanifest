@@ -1,0 +1,19 @@
+{
+  "name": "ScheduleTracker",
+  "short_name": "ScheduleTracker",
+  "description": "A local-first weekly schedule tracker with backup sync.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f8fc",
+  "theme_color": "#4f46f5",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

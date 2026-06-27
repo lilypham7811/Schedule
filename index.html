@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#4f46f5" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="ScheduleTracker" />
+    <title>ScheduleTracker</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icon.svg" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" role="img">
+              <path d="M7 2v3M17 2v3M4.5 9h15M6.5 5h11A2.5 2.5 0 0 1 20 7.5v10A2.5 2.5 0 0 1 17.5 20h-11A2.5 2.5 0 0 1 4 17.5v-10A2.5 2.5 0 0 1 6.5 5Z" />
+            </svg>
+          </div>
+          <div>
+            <h1>Schedule<span>Tracker</span></h1>
+            <p>PWA Companion</p>
+          </div>
+        </div>
+        <div class="today-pill" aria-live="polite">
+          <span class="status-dot"></span>
+          <strong>Today:</strong>
+          <span id="todayDone">0/0 Done</span>
+          <span class="divider"></span>
+          <b id="todayPercent">0% complete</b>
+        </div>
+        <div class="header-actions">
+          <button class="icon-button" id="syncButton" type="button" title="Sync and backup" aria-label="Sync and backup">
+            <svg viewBox="0 0 24 24"><path d="M17 1v6h-6M7 23v-6h6M20.5 9A8 8 0 0 0 6.8 4.8L3.5 8M3.5 15a8 8 0 0 0 13.7 4.2l3.3-3.2" /></svg>
+          </button>
+          <button class="icon-button" id="installButton" type="button" title="Install app" aria-label="Install app">
+            <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <nav class="mobile-tabs" aria-label="Main views">
+        <button class="tab-button active" type="button" data-view="schedule">Schedule</button>
+        <button class="tab-button" type="button" data-view="stats">Stats</button>
+      </nav>
+
+      <main class="layout">
+        <section class="panel schedule-panel" data-panel="schedule" aria-labelledby="scheduleTitle">
+          <div class="day-header">
+            <button class="round-button" id="previousDay" type="button" aria-label="Previous day">
+              <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></svg>
+            </button>
+            <div>
+              <p id="dayName">Today</p>
+              <h2 id="scheduleTitle">Today</h2>
+            </div>
+            <button class="round-button" id="nextDay" type="button" aria-label="Next day">
+              <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></svg>
+            </button>
+          </div>
+
+          <div class="section-row">
+            <h3>Scheduled</h3>
+            <button class="small-action" id="addActivity" type="button">
+              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+              Add Activity
+            </button>
+          </div>
+
+          <form class="activity-form hidden" id="activityForm">
+            <div class="form-heading">
+              <strong>New Activity</strong>
+              <button class="icon-button compact" id="closeForm" type="button" aria-label="Close form">
+                <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></svg>
+              </button>
+            </div>
+            <div class="quick-presets" id="presetButtons"></div>
+            <label>
+              Activity Title
+              <input id="activityTitle" type="text" placeholder="e.g. Detailing Work" required />
+            </label>
+            <div class="field-grid">
+              <label>
+                Category
+                <select id="activityCategory"></select>
+              </label>
+              <label>
+                Start Date
+                <input id="activityDate" type="date" required />
+              </label>
+              <label>
+                Start Time
+                <input id="activityStart" type="time" required />
+              </label>
+              <label>
+                Duration
+                <select id="activityDuration"></select>
+              </label>
+            </div>
+            <label>
+              End Time
+              <input id="activityEnd" type="text" disabled />
+            </label>
+            <label class="toggle-row">
+              <span>
+                Recurring Activity
+                <small>Repeats weekly on this day</small>
+              </span>
+              <input id="activityRecurring" type="checkbox" />
+            </label>
+            <button class="primary-button" type="submit">Add Scheduled Activity</button>
+          </form>
+
+          <div class="activity-list" id="activityList"></div>
+        </section>
+
+        <section class="panel stats-panel" data-panel="stats" aria-labelledby="statsTitle">
+          <div class="stats-heading">
+            <div>
+              <h2 id="statsTitle">Weekly Stats</h2>
+              <p>Analyze your schedule and daily accomplishments</p>
+            </div>
+          </div>
+
+          <div class="week-switcher">
+            <button class="icon-button compact" id="previousWeek" type="button" aria-label="Previous week">
+              <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></svg>
+            </button>
+            <strong id="weekRange">This Week</strong>
+            <button class="icon-button compact" id="nextWeek" type="button" aria-label="Next week">
+              <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></svg>
+            </button>
+          </div>
+
+          <div class="metrics-grid">
+            <article class="metric-card">
+              <div class="metric-icon">
+                <svg viewBox="0 0 24 24"><path d="M6 2h12M6 22h12M8 2v5l4 5-4 5v5M16 2v5l-4 5 4 5v5" /></svg>
+              </div>
+              <div>
+                <span>Time Tracked</span>
+                <strong id="trackedTime">0m</strong>
+              </div>
+            </article>
+            <article class="metric-card muted">
+              <div class="metric-icon">
+                <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+              </div>
+              <div>
+                <span>Completed</span>
+                <strong id="weekCompleted">0/0</strong>
+              </div>
+            </article>
+          </div>
+
+          <div class="section-row">
+            <h3>Completed This Week</h3>
+          </div>
+          <div class="table-wrap">
+            <table class="stats-table" id="statsTable"></table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog class="sync-dialog" id="syncDialog">
+      <form method="dialog">
+        <div class="dialog-heading">
+          <div>
+            <h2>Sync & Backup</h2>
+            <p>Move your schedule between iPhone and computer with one backup file.</p>
+          </div>
+          <button class="icon-button compact" value="close" aria-label="Close sync dialog">
+            <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          </button>
+        </div>
+      </form>
+      <div class="sync-actions">
+        <button class="primary-button" id="exportData" type="button">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
+          Export Backup
+        </button>
+        <label class="secondary-button">
+          <svg viewBox="0 0 24 24"><path d="M12 21V9M17 14l-5-5-5 5M5 3h14" /></svg>
+          Import Backup
+          <input id="importData" type="file" accept="application/json" />
+        </label>
+      </div>
+      <ol class="sync-steps">
+        <li>On iPhone, export a backup and save it to iCloud Drive, OneDrive, or email.</li>
+        <li>On your computer, open this same app and import that backup file.</li>
+        <li>Repeat in either direction when you want both devices updated.</li>
+      </ol>
+      <p class="sync-note">For live cloud sync, this PWA can later be connected to Firebase, Supabase, or your own server.</p>
+    </dialog>
+
+    <dialog class="sync-dialog" id="installDialog">
+      <form method="dialog">
+        <div class="dialog-heading">
+          <div>
+            <h2>Install on iPhone</h2>
+            <p>Open this app in Safari, tap Share, then choose Add to Home Screen.</p>
+          </div>
+          <button class="icon-button compact" value="close" aria-label="Close install dialog">
+            <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          </button>
+        </div>
+      </form>
+      <p class="sync-note">On a computer, install is available from supported browsers when the app is served over localhost or HTTPS.</p>
+    </dialog>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>
